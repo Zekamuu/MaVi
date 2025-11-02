@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <script>
+        function toggleTableHeader() {
+            var tableBody = document.getElementById("tableBody");
+            if (tableBody.style.display === "none") {
+                tableBody.style.display = "block";
+            } else {
+                tableBody.style.display = "none";
+            }
+        }
+    </script>
+    <title>{{ title }}</title>
+    <style>
+
+        
+        table {
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+        th {
+            text-align: left;
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+        td {
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+        th.ind {
+            max-width: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>{{ title }}</h1>
+    <p>{{ description }}</p>
+    <div>
+        <h2>News Panels</h2>
+        {% for value in newsDictionary.values() %}
+        <div class="panel">
+            <div class="panel-header">
+                <h3>{{ value[0].Date }}</h3>
+                <p>{{ value[0].News }}</p>
+            </div>
+            <div class="panel-body">
+                <table>
+                    <thead style="height: 50px;"></thead>
+                        {% for col in  value[1].columns %}
+                            {% if col == "proximity" or col == "c" or col == "Market Capitalization" or col == "t" or col =="ticker" %}
+                            <th style="transform: rotate(-90deg);">{{ ColNameFormatter(col)}}</th>
+                            {% else %}
+                            <th style="transform: rotate(-90deg);" class="ind">{{ ColNameFormatter(col)}}</th>
+                            {% endif %}
+                        {% endfor %}          
+                    </thead>
+                    <tbody>
+                        {% set ns = namespace(oldticker="XYZ") %} 
+                        {% for index, row in value[1].iterrows() %}
+                            {% if ns.oldticker != row["ticker"] %}
+                                {% set ns.oldticker = row["ticker"] %}
+                                <tr><td colspan='{{ value[1].columns.size }}' style='background-color: #f0f0f0;'>{{ns.oldticker}}</td></tr>
+                            {% endif %}
+                        <tr>
+                            {% for col in value[1].columns %}
+                                <td>
+                                {% if col == "t" %}
+                                    {{datetime.fromtimestamp(row[col] / 1000).strftime('%m%d_%H%M') }}
+                                {% elif col == "proximity" or col == "c" or col == "Market Capitalization" or col == "ticker" %}
+                                    {{""}}
+                                {% else %}
+                                    {{ row[col] }}
+                                {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ title }}</title>
+    <style>
+
+        
+        table {
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+        th {
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+        td {
+            margin: 0;
+            padding: 0;
+            border: 0;
+        }
+        th.ind {
+            max-width: 10px;
+        }
+    </style>
+</head>
+<body>
+    <table>
+        <thead style="height: 100px; position: sticky; top: 0; background-color: white;">
+            {% for col in data.columns %}
+            {% if col == "proximity" or col == "c" or col == "Market Capitalization"  or col =="ticker" %}
+            {% elif col == "t" %}
+            <th style="transform: rotate(-90deg);">{{ ColNameFormatter(col)}}</th>
+            {% else %}
+            <th style="transform: rotate(-90deg);" class="ind">{{ ColNameFormatter(col)}}</th>
+            {% endif %}
+            {% endfor %}          
+        </thead>
+        <tbody>
+            {% set ns = namespace(oldticker="XYZ") %} 
+            {% for index, row in data.iterrows() %}
+                {% if ns.oldticker != row["ticker"] %}
+                {% set ns.oldticker = row["ticker"] %}
+                    <tr><td colspan='{{ data.columns.size }}' style='background-color: #f0f0f0;'>{{ns.oldticker}}</td></tr>
+                {% endif %}
+            <tr>
+                {% for col in data.columns %}
+                    <td>
+                    {% if col == "proximity" or col == "c" or col == "Market Capitalization"  or col =="ticker" %}
+                    {% elif col == "t" %}
+                        {{datetime.fromtimestamp(row[col] / 1000).strftime('%m%d_%H%M') }}
+                    {% else %}
+                        {{ row[col] }}
+                    {% endif %}
+                    </td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
